@@ -17,6 +17,7 @@ public class EnemyScript : MonoBehaviour
     public static event Action OnEnemyDeath;
     private float enemyRotateSpeed = 100.0f;
     private bool isDead;
+    public bool IsDead => isDead;
 
     //Fire related
     private int burnTicksLeft;
@@ -67,6 +68,7 @@ public class EnemyScript : MonoBehaviour
         if (isDead) return;
 
         HP -= damage;
+        Debug.Log(HP);
         if (HP <= 0f)
         {
             isDead = true;
