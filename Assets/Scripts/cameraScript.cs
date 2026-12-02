@@ -9,6 +9,5 @@ public class cameraScript : MonoBehaviour
     {
         if (target == null) return;
         transform.position = target.position + offset;
-        transform.rotation = Quaternion.Euler(27.5f, 45f, 0f);
     }
 }

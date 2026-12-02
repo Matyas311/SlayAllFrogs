@@ -7,6 +7,7 @@ public class upgradePanel : MonoBehaviour
 {
     [SerializeField] PlayerStats stats;
     [SerializeField] playerLevel playerLevel;
+    [SerializeField] Life life;
     [SerializeField] GameObject panel;
     [SerializeField] List<UpgradeData> pool;
     [SerializeField] Button[] buttons;
@@ -65,7 +66,7 @@ public class upgradePanel : MonoBehaviour
             case StatType.MoveSpeed: stats.moveSpeed += u.amount; break;
             case StatType.ProjectileSpeed: stats.projectileSpeed += u.amount; break;
             case StatType.Armor: stats.armor += u.amount; break;
-            case StatType.MaxHP: stats.maxHP += u.amount; break;
+            case StatType.MaxHP: stats.maxHP += u.amount; life.Heal(u.amount); break;
         }
     }
 

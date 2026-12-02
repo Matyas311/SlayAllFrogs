@@ -54,14 +54,13 @@ public class Life : MonoBehaviour
 
     void HandleStatsChanged()
     {
-        float diff = stats.maxHP - lastMaxHP;
-        if (diff == 0f) return;
-
-        if (diff > 0f) currentHP += diff;
         currentHP = Mathf.Min(currentHP, stats.maxHP);
-        lastMaxHP = stats.maxHP;
-
         OnHealthChanged?.Invoke(currentHP, stats.maxHP);
+    }
 
+    public void Heal(float amount)
+    {
+        currentHP = Mathf.Min(currentHP + amount, stats.maxHP);
+        OnHealthChanged?.Invoke(currentHP, stats.maxHP);
     }
 }
