@@ -68,7 +68,6 @@ public class EnemyScript : MonoBehaviour
         if (isDead) return;
 
         HP -= damage;
-        Debug.Log(HP);
         if (HP <= 0f)
         {
             isDead = true;
