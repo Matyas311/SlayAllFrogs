@@ -1,0 +1,109 @@
+using System;
+using System.ComponentModel;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[Serializable]
+public class ElementButton
+{
+    public Element element;
+    public Button button;
+    public TMP_Text countText;
+}
+
+[Serializable]
+public class ComboUI
+{
+    public Button slotA, slotB, clear;
+    public Image imgA, imgB, imgResult;
+    public TMP_Text resultText;
+}
+
+public class loadoutPanel : MonoBehaviour
+{
+    [SerializeField] playerLoadout loadout;
+    [SerializeField] GameObject root;
+    [SerializeField] ElementButton[] elementButtons;
+    [SerializeField] ComboUI[] combos;
+    [SerializeField] Sprite[] elementSprites;
+    [SerializeField] Sprite[] comboSprites;
+
+
+    private Element selected = Element.None;
+    private bool isOpen;
+
+    void OnEnable() => loadout.OnLoadoutChanged += Refresh;
+    void OnDisable() => loadout.OnLoadoutChanged -= Refresh;
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        root.SetActive(false);
+        foreach (ElementButton eb in elementButtons)
+        {
+            Element e = eb.element;
+            eb.button.onClick.AddListener(() => selected = e);
+        }
+
+        for (int i = 0; i < combos.Length; i++)
+        {
+            int slot = 1;
+            combos[i].slotA.onClick.AddListener(() => PlaceSelected(slot, 0));
+            combos[i].slotB.onClick.AddListener(() => PlaceSelected(slot, 1));
+            combos[i].clear.onClick.AddListener(() => loadout.ClearSlot(slot));
+        }
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Tab)) Toggle();
+    }
+
+    void Toggle()
+    {
+        if (isOpen && Time.timeScale == 0f) return;
+
+        isOpen = !isOpen;
+        root.SetActive(isOpen);
+        Time.timeScale = isOpen ? 0f : 1f;
+        selected = Element.None;
+        if (isOpen) Refresh();
+    }
+
+    void PlaceSelected(int slot, int position)
+    {
+        if (selected == Element.None) return;
+        loadout.TryPlace(slot, position, selected);
+    }
+
+    void Refresh()
+    {
+        foreach (ElementButton eb in elementButtons)
+        {
+            int count = loadout.CountOf(eb.element);
+            eb.countText.text = "x" + count;
+            eb.button.interactable = count > 0;
+        }
+
+        for (int i = 0; i < combos.Length; i++)
+        {
+            ComboSlot s = loadout.Slots[i];
+            combos[i].imgA.sprite = GetSprite(elementSprites, (int)s.a);
+            combos[i].imgB.sprite = GetSprite(elementSprites, (int)s.b);
+            combos[i].resultText.text = ComboLookup.Describe(s);
+
+            Sprite icon = null;
+
+            if (s.a != Element.None && s.b != Element.None && s.a != s.b)
+                icon = GetSprite(comboSprites, (int)ComboLookup.Get(s.a, s.b));
+            else if (s.First != Element.None)
+                icon = GetSprite(elementSprites, (int)s.First);
+
+            combos[i].imgResult.sprite = icon;
+            combos[i].imgResult.enabled = icon != null;
+        }
+    }
+
+    static Sprite GetSprite(Sprite[] list, int index) => (list != null && index >= 0 && index < list.Length) ? list[index] : null;
+}
