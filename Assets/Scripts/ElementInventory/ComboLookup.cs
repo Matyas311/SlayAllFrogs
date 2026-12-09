@@ -11,7 +11,7 @@ public static class ComboLookup
     static Dictionary<(Element, Element), Combo> Build()
     {
         var d = new Dictionary<(Element, Element), Combo>();
-        void Add(Element x, Element y, Combo c) { d[(x, y)] = c; d[(x, y)] = c; }
+        void Add(Element x, Element y, Combo c) { d[(x, y)] = c; d[(y, x)] = c; }
 
         Add(Element.Fire, Element.Electricity, Combo.Plasma);
         Add(Element.Water, Element.Electricity, Combo.Light);

@@ -47,10 +47,11 @@ public class loadoutPanel : MonoBehaviour
 
         for (int i = 0; i < combos.Length; i++)
         {
-            int slot = 1;
+            int slot = i;
             combos[i].slotA.onClick.AddListener(() => PlaceSelected(slot, 0));
             combos[i].slotB.onClick.AddListener(() => PlaceSelected(slot, 1));
-            combos[i].clear.onClick.AddListener(() => loadout.ClearSlot(slot));
+            if (combos[i].clear != null)
+                combos[i].clear.onClick.AddListener(() => loadout.ClearSlot(slot));
         }
     }
 
@@ -62,7 +63,7 @@ public class loadoutPanel : MonoBehaviour
 
     void Toggle()
     {
-        if (isOpen && Time.timeScale == 0f) return;
+        if (!isOpen && Time.timeScale == 0f) return;
 
         isOpen = !isOpen;
         root.SetActive(isOpen);
@@ -88,17 +89,17 @@ public class loadoutPanel : MonoBehaviour
 
         for (int i = 0; i < combos.Length; i++)
         {
-            ComboSlot s = loadout.Slots[i];
-            combos[i].imgA.sprite = GetSprite(elementSprites, (int)s.a);
-            combos[i].imgB.sprite = GetSprite(elementSprites, (int)s.b);
-            combos[i].resultText.text = ComboLookup.Describe(s);
+            ComboSlot slot = loadout.Slots[i];
+            combos[i].imgA.sprite = GetSprite(elementSprites, (int)slot.a);
+            combos[i].imgB.sprite = GetSprite(elementSprites, (int)slot.b);
+            combos[i].resultText.text = ComboLookup.Describe(slot);
 
             Sprite icon = null;
 
-            if (s.a != Element.None && s.b != Element.None && s.a != s.b)
-                icon = GetSprite(comboSprites, (int)ComboLookup.Get(s.a, s.b));
-            else if (s.First != Element.None)
-                icon = GetSprite(elementSprites, (int)s.First);
+            if (slot.a != Element.None && slot.b != Element.None && slot.a != slot.b)
+                icon = GetSprite(comboSprites, (int)ComboLookup.Get(slot.a, slot.b));
+            else if (slot.First != Element.None)
+                icon = GetSprite(elementSprites, (int)slot.First);
 
             combos[i].imgResult.sprite = icon;
             combos[i].imgResult.enabled = icon != null;
