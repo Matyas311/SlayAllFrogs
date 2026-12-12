@@ -30,7 +30,7 @@ public static class ComboLookup
 
     public static string Describe(ComboSlot slot)
     {
-        if (slot.a == Element.None && slot.b == Element.None) return "Plain bullet";
+        if (slot.a == Element.None && slot.b == Element.None) return "Bullet";
         if (slot.a == Element.None || slot.b == Element.None) return slot.First.ToString();
         if (slot.a == slot.b) return "Empowered " + slot.a;
         return Get(slot.a, slot.b).ToString();

@@ -28,6 +28,7 @@ public class loadoutPanel : MonoBehaviour
     [SerializeField] ComboUI[] combos;
     [SerializeField] Sprite[] elementSprites;
     [SerializeField] Sprite[] comboSprites;
+    [SerializeField] Sprite plainBulletSprite;
 
 
     private Element selected = Element.None;
@@ -94,12 +95,7 @@ public class loadoutPanel : MonoBehaviour
             combos[i].imgB.sprite = GetSprite(elementSprites, (int)slot.b);
             combos[i].resultText.text = ComboLookup.Describe(slot);
 
-            Sprite icon = null;
-
-            if (slot.a != Element.None && slot.b != Element.None && slot.a != slot.b)
-                icon = GetSprite(comboSprites, (int)ComboLookup.Get(slot.a, slot.b));
-            else if (slot.First != Element.None)
-                icon = GetSprite(elementSprites, (int)slot.First);
+            Sprite icon = GetSlotIcon(slot);
 
             combos[i].imgResult.sprite = icon;
             combos[i].imgResult.enabled = icon != null;
@@ -107,4 +103,18 @@ public class loadoutPanel : MonoBehaviour
     }
 
     static Sprite GetSprite(Sprite[] list, int index) => (list != null && index >= 0 && index < list.Length) ? list[index] : null;
+
+    public Sprite GetSlotIcon(ComboSlot slot)
+    {
+        if (slot.a != Element.None && slot.b != Element.None && slot.a != slot.b)
+        {
+            Combo combo = ComboLookup.Get(slot.a, slot.b);
+            return combo == Combo.None ? null : GetSprite(comboSprites, (int)combo);
+        }
+        if (slot.First != Element.None)
+            return GetSprite(elementSprites, (int)slot.First);
+
+        return plainBulletSprite;
+
+    }
 }
