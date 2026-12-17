@@ -2,6 +2,7 @@ using System;
 using Unity.VisualScripting;
 using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class EnemyScript : MonoBehaviour
 {
@@ -33,8 +34,6 @@ public class EnemyScript : MonoBehaviour
     private float knockbackDrag = 24f;
 
 
-
-
     void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player");
@@ -58,6 +57,7 @@ public class EnemyScript : MonoBehaviour
             if (distance > 7f)
                 transform.position += direction * enemyMoveSpeed * slowMultiplier * Time.deltaTime;
         }
+
         HandleBurn();
         HandleSlow();
         HandleKnockback();
@@ -66,7 +66,7 @@ public class EnemyScript : MonoBehaviour
     public void TakeDamage(float damage)
     {
         if (isDead) return;
-
+        GetComponent<HitFlash>()?.Flash(damage, maxHP);
         HP -= damage;
         if (HP <= 0f)
         {

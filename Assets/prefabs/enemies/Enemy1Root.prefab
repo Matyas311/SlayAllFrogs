@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6062045045944719095}
   - component: {fileID: 9089748122282436432}
   - component: {fileID: 8443664486436470234}
+  - component: {fileID: 5510221713495513468}
   m_Layer: 0
   m_Name: Enemy1Root
   m_TagString: Enemy
@@ -72,6 +73,50 @@ CapsuleCollider:
   m_Height: 6.33
   m_Direction: 1
   m_Center: {x: -0.43, y: 0.69, z: 1.65}
+--- !u!114 &5510221713495513468
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8596738680299281406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8860942839d1d3b4ba136a7449adaa1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  flashMaterial: {fileID: 2100000, guid: 140af9361ae28fc4aa95a6678d5cf393, type: 2}
+  duration: 0.08
+  damageColor:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 0}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 2
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
 --- !u!1001 &8824798425031110582
 PrefabInstance:
   m_ObjectHideFlags: 0

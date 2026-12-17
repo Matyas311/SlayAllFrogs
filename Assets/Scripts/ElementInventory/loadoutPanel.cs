@@ -134,6 +134,4 @@ public class loadoutPanel : MonoBehaviour
         if (e != Element.None)
             heldIcon.sprite = GetSprite(elementSprites, (int)e);
     }
-
-
 }
