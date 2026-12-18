@@ -52,9 +52,8 @@ public class HitFlash : MonoBehaviour
         if (flashMaterial == null || renderers.Length == 0) return;
 
         float referenceDamage = maxHP > 0f ? maxHP : maxReferenceDamage;
-        float t = referenceDamage > 0f
-            ? Mathf.Clamp01(damage / referenceDamage)
-            : 1f;
+        float t = maxHP > 0f ? Mathf.Clamp01(damage / maxHP) : 1f;
+        t = Mathf.Lerp(0.3f, 1f, t);
         Color targetColor = damageColor.Evaluate(t);
 
         for (int i = 0; i < renderers.Length; i++)
