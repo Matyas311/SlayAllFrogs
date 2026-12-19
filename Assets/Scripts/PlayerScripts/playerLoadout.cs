@@ -20,6 +20,7 @@ public class playerLoadout : MonoBehaviour
     public int ActiveIndex => activeIndex;
     public ComboSlot[] Slots => slots;
     public Element ActiveElement => slots[activeIndex].First;
+    public ComboSlot ActiveSlot => slots[activeIndex];
     public int CountOf(Element e) => owned[(int)e];
 
 

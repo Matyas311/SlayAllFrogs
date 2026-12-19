@@ -19,7 +19,7 @@ MonoBehaviour:
     width: 2560
     height: 1349
   m_ShowMode: 4
-  m_Title: Project
+  m_Title: Game
   m_RootView: {fileID: 6}
   m_MinSize: {x: 875, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
@@ -48,7 +48,7 @@ MonoBehaviour:
   m_MinSize: {x: 300, y: 100}
   m_MaxSize: {x: 24288, y: 16192}
   vertical: 0
-  controlID: 107
+  controlID: 41
   draggingID: 0
 --- !u!114 &3
 MonoBehaviour:
@@ -420,7 +420,7 @@ MonoBehaviour:
     m_SkipHidden: 0
     m_SearchArea: 1
     m_Folders:
-    - Assets/prefabs/enemies
+    - Assets/Scripts/enemyScripts
     m_Globs: []
     m_ProductIds: 
     m_AnyWithAssetOrigin: 0
@@ -430,7 +430,7 @@ MonoBehaviour:
   m_ViewMode: 1
   m_StartGridSize: 64
   m_LastFolders:
-  - Assets/prefabs/enemies
+  - Assets/Scripts/enemyScripts
   m_LastFoldersGridSize: -1
   m_LastProjectPath: C:\Users\matya\Desktop\maturitaGulp\SlayAllFrogs
   m_LockTracker:
@@ -438,8 +438,8 @@ MonoBehaviour:
   m_LastLocalAssetsSearchArea: 1
   m_FolderTreeState:
     scrollPos: {x: 0, y: 0}
-    m_SelectedIDs: 16b00000
-    m_LastClickedID: 45078
+    m_SelectedIDs: 9aaf0000
+    m_LastClickedID: 44954
     m_ExpandedIDs: 000000002aaf00002caf0000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
@@ -498,7 +498,7 @@ MonoBehaviour:
     m_SelectedInstanceIDs: 
     m_LastClickedInstanceID: 0
     m_HadKeyboardFocusLastEvent: 1
-    m_ExpandedInstanceIDs: 0000000000000000000000000000000052a0000018ac000028ac000044ad0000d4a8000070aa000000aa0000e0ae0000daae0000d4ae0000d6ae0000deae00000eaa000010aa000012aa000014aa000016aa0000e4ae0000e2ae0000a4aa0000a6aa00009eaa000038b900001ac5000018c500001cc500001ab0000018b0000016b00000
+    m_ExpandedInstanceIDs: 0000000000000000000000000000000052a0000018ac000028ac000044ad0000d4a8000070aa000000aa0000e0ae0000daae0000d4ae0000d6ae0000deae00000eaa000010aa000012aa000014aa000016aa0000e4ae0000e2ae0000a4aa0000a6aa00009eaa000038b900001ac5000018c500001cc500001ab0000018b00000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -1267,7 +1267,7 @@ MonoBehaviour:
     x: 429
     y: 79
     width: 1342
-    height: 744
+    height: 747
   m_SerializedDataModeController:
     m_DataMode: 0
     m_PreferredDataMode: 0
@@ -1285,7 +1285,7 @@ MonoBehaviour:
   m_ShowGizmos: 0
   m_TargetDisplay: 0
   m_ClearColor: {r: 0, g: 0, b: 0, a: 0}
-  m_TargetSize: {x: 1342, y: 723}
+  m_TargetSize: {x: 1342, y: 726}
   m_TextureFilterMode: 0
   m_TextureHideFlags: 61
   m_RenderIMGUI: 1
@@ -1302,8 +1302,8 @@ MonoBehaviour:
     vZoomLockedByDefault: 0
     m_HBaseRangeMin: -671
     m_HBaseRangeMax: 671
-    m_VBaseRangeMin: -361.5
-    m_VBaseRangeMax: 361.5
+    m_VBaseRangeMin: -363
+    m_VBaseRangeMax: 363
     m_HAllowExceedBaseRangeMin: 1
     m_HAllowExceedBaseRangeMax: 1
     m_VAllowExceedBaseRangeMin: 1
@@ -1322,9 +1322,9 @@ MonoBehaviour:
       x: 0
       y: 21
       width: 1342
-      height: 723
+      height: 726
     m_Scale: {x: 1, y: 1}
-    m_Translation: {x: 671, y: 361.5}
+    m_Translation: {x: 671, y: 363}
     m_MarginLeft: 0
     m_MarginRight: 0
     m_MarginTop: 0
@@ -1332,12 +1332,12 @@ MonoBehaviour:
     m_LastShownAreaInsideMargins:
       serializedVersion: 2
       x: -671
-      y: -361.5
+      y: -363
       width: 1342
-      height: 723
+      height: 726
     m_MinimalGUI: 1
   m_defaultScale: 1
-  m_LastWindowPixelSize: {x: 1342, y: 744}
+  m_LastWindowPixelSize: {x: 1342, y: 747}
   m_ClearInEditMode: 1
   m_NoCameraWarning: 1
   m_LowResolutionForAspectRatios: 01000000000000000000

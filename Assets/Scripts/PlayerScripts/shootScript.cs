@@ -22,10 +22,11 @@ public class ShootScript : MonoBehaviour
             direction.Normalize();
 
             Quaternion rotation = Quaternion.LookRotation(direction);
-            Element current = loadout.ActiveElement;
+            ComboSlot slot = loadout.ActiveSlot;
+            Element current = slot.First;
             GameObject prefab = GetPrefab(current);
             GameObject bullet = Instantiate(prefab, barrelTip.position, rotation);
-            bullet.GetComponent<bulletScript>().Init(direction, stats.damage, stats.projectileSpeed, current);
+            bullet.GetComponent<bulletScript>().Init(direction, stats.damage, stats.projectileSpeed, current, slot.ActiveCombo, slot.IsEmpowered);
         }
     }
 

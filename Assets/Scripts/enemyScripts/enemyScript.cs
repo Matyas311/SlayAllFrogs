@@ -1,20 +1,21 @@
 using System;
-using Unity.VisualScripting;
-using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
-using System.Collections.Generic;
 
 public class EnemyScript : MonoBehaviour
 {
 
     [Header("Stats")]
     [SerializeField] float HP;
-
     public float contactDamage = 12f;
+    public float enemyMoveSpeed;
+    public bool isBoss = false;
+
+    [Header("Visuals")]
+    [SerializeField] Material frozenMaterial;
 
     private float maxHP;
     private GameObject player;
-    public float enemyMoveSpeed;
+
     public static event Action OnEnemyDeath;
     private float enemyRotateSpeed = 100.0f;
     private bool isDead;
@@ -33,17 +34,27 @@ public class EnemyScript : MonoBehaviour
     private Vector3 knockbackVelocity;
     private float knockbackDrag = 24f;
 
+    private HitFlash hitFlash;
+
+    //Ice related
+    private int iceStacks;
+    private float iceSlowMultiplier = 1f;
+    private bool isFrozen;
+    private float freezeTimeLeft;
+
 
     void Start()
     {
         player = GameObject.FindGameObjectWithTag("Player");
+        hitFlash = GetComponent<HitFlash>();
         maxHP = HP;
 
     }
 
     void Update()
     {
-        if (player)
+        HandleFreeze();
+        if (player && !isFrozen)
         {
             Vector3 direction = player.transform.position - transform.position;
             direction.y = 0f;
@@ -55,7 +66,7 @@ public class EnemyScript : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(newDirection);
 
             if (distance > 7f)
-                transform.position += direction * enemyMoveSpeed * slowMultiplier * Time.deltaTime;
+                transform.position += direction * enemyMoveSpeed * slowMultiplier * iceSlowMultiplier * Time.deltaTime;
         }
 
         HandleBurn();
@@ -66,7 +77,7 @@ public class EnemyScript : MonoBehaviour
     public void TakeDamage(float damage)
     {
         if (isDead) return;
-        GetComponent<HitFlash>()?.Flash(damage, maxHP);
+        hitFlash?.Flash(damage, maxHP);
         HP -= damage;
         if (HP <= 0f)
         {
@@ -81,10 +92,27 @@ public class EnemyScript : MonoBehaviour
         if (!other.CompareTag("Bullet")) return;
 
         bulletScript bullet = other.GetComponent<bulletScript>();
-        TakeDamage(bullet.bulletDamage);
-        ElementEffects.OnHit(bullet.element, this, transform.position, bullet.bulletDamage, bullet.Direction);
-        Destroy(other.gameObject);
+        bool wasFrozen = isFrozen;
+        float finalDamage = bullet.bulletDamage;
 
+        if (wasFrozen)
+        {
+            finalDamage *= 1.5f;
+            Unfreeze();
+        }
+        else if (bullet.combo == Combo.Ice)
+        {
+            finalDamage *= 0.5f;
+        }
+
+        TakeDamage(finalDamage);
+
+        if (!isDead && !(wasFrozen && bullet.combo == Combo.Ice))
+        {
+            ElementEffects.OnHit(bullet.element, bullet.combo, this, transform.position, finalDamage, bullet.Direction);
+        }
+
+        Destroy(other.gameObject);
     }
 
     //////////////////////////////////////////////////////////////////////////////////////
@@ -149,5 +177,48 @@ public class EnemyScript : MonoBehaviour
 
         transform.position += knockbackVelocity * Time.deltaTime;
         knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, knockbackDrag * Time.deltaTime);
+    }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////
+    ////////ICE COMBO RELATED FUNCTIONS///////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////////////////
+    public void ApplyIceStack()
+    {
+        if (isFrozen) return;
+
+        iceStacks++;
+        float freezeChance = iceStacks * 0.15f;
+
+        if (UnityEngine.Random.value < freezeChance)
+            Freeze(2.5f);
+        else
+            iceSlowMultiplier = Mathf.Max(0.36f, 1f - iceStacks * 0.08f);
+
+    }
+
+    void Freeze(float duration)
+    {
+        isFrozen = true;
+        freezeTimeLeft = duration;
+        iceStacks = 0;
+        iceSlowMultiplier = 1f;
+        hitFlash?.SetOverrideMaterial(frozenMaterial);
+    }
+
+    void Unfreeze()
+    {
+        isFrozen = false;
+        freezeTimeLeft = 0f;
+        hitFlash?.SetOverrideMaterial(null);
+    }
+
+    void HandleFreeze()
+    {
+        if (!isFrozen) return;
+
+        freezeTimeLeft -= Time.deltaTime;
+        if (freezeTimeLeft <= 0f)
+            Unfreeze();
     }
 }

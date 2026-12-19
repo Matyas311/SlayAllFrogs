@@ -14,7 +14,7 @@ public class HitFlash : MonoBehaviour
     private float timeLeft;
     private int colorPropertyId;
     private bool hasColorProperty;
-
+    private Material overrideMaterial;
     private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly int ColorId = Shader.PropertyToID("_Color");
 
@@ -85,16 +85,42 @@ public class HitFlash : MonoBehaviour
         timeLeft -= Time.deltaTime;
         if (timeLeft <= 0f)
         {
-            for (int i = 0; i < renderers.Length; i++)
+            RestoreMaterials();
+        }
+    }
+
+    public void SetOverrideMaterial(Material mat)
+    {
+        overrideMaterial = mat;
+        if (timeLeft <= 0f)
+            RestoreMaterials();
+    }
+
+    void RestoreMaterials()
+    {
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (hasColorProperty)
+            {
+                renderers[i].GetPropertyBlock(propBlock);
+                propBlock.Clear();
+                renderers[i].SetPropertyBlock(propBlock);
+            }
+
+            if (overrideMaterial != null)
+            {
+                var mats = new Material[originals[i].Length];
+                for (int m = 0; m < mats.Length; m++)
+                    mats[m] = overrideMaterial;
+                renderers[i].sharedMaterials = mats;
+            }
+            else
             {
                 renderers[i].sharedMaterials = originals[i];
-                if (hasColorProperty)
-                {
-                    renderers[i].GetPropertyBlock(propBlock);
-                    propBlock.Clear();
-                    renderers[i].SetPropertyBlock(propBlock);
-                }
             }
         }
     }
+
+
+
 }

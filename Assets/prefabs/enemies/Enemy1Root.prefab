@@ -49,7 +49,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   HP: 15
   contactDamage: 8
+  frozenMaterial: {fileID: 2100000, guid: 6dcc00169c61cc444a448065df4d5a81, type: 2}
   enemyMoveSpeed: 5
+  isBoss: 0
 --- !u!136 &8443664486436470234
 CapsuleCollider:
   m_ObjectHideFlags: 0

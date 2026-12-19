@@ -27,7 +27,6 @@ public static class ComboLookup
     }
 
     public static Combo Get(Element a, Element b) => map.TryGetValue((a, b), out Combo c) ? c : Combo.None;
-
     public static string Describe(ComboSlot slot)
     {
         if (slot.a == Element.None && slot.b == Element.None) return "Bullet";

@@ -10,11 +10,31 @@ public static class ElementEffects
 
     //Electricity related
     const int ChainTargets = 3;
-    const float ChainRange = 10f;
+    const float ChainRange = 12f;
     const float ChainDamageMultiplier = 0.5f;
 
-    public static void OnHit(Element element, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection)
+    //Storm related
+    const int StormTargets = 5;
+    const float StormRange = 18f;
+    const float StormExecuteChance = 0.10f;
+
+    public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection)
     {
+        if (combo != Combo.None)
+        {
+            switch (combo)
+            {
+                case Combo.Storm:
+                    TryExecute(primary, StormExecuteChance);
+                    Chain(primary, damage * ChainDamageMultiplier, StormTargets, StormRange, StormExecuteChance);
+                    break;
+                case Combo.Ice:
+                    primary.ApplyIceStack();
+                    break;
+            }
+            return;
+        }
+
         switch (element)
         {
             case Element.Water:
@@ -56,7 +76,7 @@ public static class ElementEffects
     //////////////////////////////////////////////////////////////////////////////////////
     ////////ELECTRICITY RELATED FUNCTIONS/////////////////////////////////////////////////
     //////////////////////////////////////////////////////////////////////////////////////
-    static void Chain(EnemyScript primary, float damage, int totalTargets, float range)
+    static void Chain(EnemyScript primary, float damage, int totalTargets, float range, float executeChance = 0f)
     {
         var alreadyHit = new HashSet<EnemyScript> { primary };
         EnemyScript current = primary;
@@ -65,11 +85,24 @@ public static class ElementEffects
         {
             EnemyScript next = FindNearest(current.transform.position, range, alreadyHit);
             if (next == null) break;
-            next.TakeDamage(damage);
-            alreadyHit.Add(next);
 
+            next.TakeDamage(damage);
+            if (executeChance > 0f) TryExecute(next, executeChance);
+
+            alreadyHit.Add(next);
             current = next;
         }
+    }
+    //Storm execute
+    static void TryExecute(EnemyScript target, float chance)
+    {
+        if (target == null || target.IsDead || target.isBoss) return;
+        if (Random.value < chance)
+        {
+            target.TakeDamage(999999f);
+            Debug.Log("SMITTEN");
+        }
+
     }
 
     static EnemyScript FindNearest(Vector3 from, float range, HashSet<EnemyScript> exclude)
