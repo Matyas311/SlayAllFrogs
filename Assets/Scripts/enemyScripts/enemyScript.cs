@@ -42,6 +42,9 @@ public class EnemyScript : MonoBehaviour
     private bool isFrozen;
     private float freezeTimeLeft;
 
+    //Explosion related
+    private float primedExplosionDamage;
+
 
     void Start()
     {
@@ -82,6 +85,12 @@ public class EnemyScript : MonoBehaviour
         if (HP <= 0f)
         {
             isDead = true;
+            if (primedExplosionDamage > 0f)
+            {
+                float expDamage = primedExplosionDamage;
+                primedExplosionDamage = 0f;
+                ElementEffects.Explode(this, transform.position, expDamage);
+            }
             OnEnemyDeath?.Invoke();
             Destroy(gameObject);
         }
@@ -104,6 +113,10 @@ public class EnemyScript : MonoBehaviour
         {
             finalDamage *= 0.5f;
         }
+        if (bullet.combo == Combo.Explosion)
+            primedExplosionDamage = bullet.bulletDamage * ElementEffects.ExplosionDamageMultiplier;
+        else
+            primedExplosionDamage = 0f;
 
         TakeDamage(finalDamage);
 
@@ -137,6 +150,8 @@ public class EnemyScript : MonoBehaviour
             burnTimer -= 1f;
             burnTicksLeft--;
             TakeDamage(maxHP * burnPercent);
+            if (burnTicksLeft <= 0 && !isDead)
+                primedExplosionDamage = 0f;
         }
     }
 

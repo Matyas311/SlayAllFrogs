@@ -18,6 +18,10 @@ public static class ElementEffects
     const float StormRange = 18f;
     const float StormExecuteChance = 0.10f;
 
+    //Explosion related
+    const float ExplosionRadius = 4f;
+    public const float ExplosionDamageMultiplier = 0.8f;
+
     public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection)
     {
         if (combo != Combo.None)
@@ -30,6 +34,9 @@ public static class ElementEffects
                     break;
                 case Combo.Ice:
                     primary.ApplyIceStack();
+                    break;
+                case Combo.Explosion:
+                    primary.ApplyBurn(2, 0.05f);
                     break;
             }
             return;
@@ -125,6 +132,24 @@ public static class ElementEffects
             }
         }
         return best;
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////
+    ////////EXPLOSION COMBO RELATED FUNCTIONS/////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////////////////
+    public static void Explode(EnemyScript source, Vector3 center, float damage)
+    {
+        Collider[] hits = Physics.OverlapSphere(center, ExplosionRadius, ~0, QueryTriggerInteraction.Collide);
+        var alreadyHit = new HashSet<EnemyScript>();
+
+        foreach (Collider c in hits)
+        {
+            EnemyScript enemy = c.GetComponentInParent<EnemyScript>();
+            if (enemy == null || enemy == source || enemy.IsDead) continue;
+            if (!alreadyHit.Add(enemy)) continue;
+
+            enemy.TakeDamage(damage);
+        }
     }
 
 }
