@@ -8,12 +8,18 @@ public class ShootScript : MonoBehaviour
     [SerializeField] Transform barrelTip;
     [SerializeField] PlayerStats stats;
     [SerializeField] playerLoadout loadout;
+    [SerializeField] GameObject lavaPoolPrefab;
+    [SerializeField] GameObject mudPoolPrefab;
 
     private float lastShotTime = 0.0f;
 
     void Update()
     {
-        if (Input.GetMouseButtonDown(0) && Time.time - lastShotTime >= stats.fireRate)
+        ComboSlot slot = loadout.ActiveSlot;
+        Combo activeCombo = slot.ActiveCombo;
+        float cooldown = activeCombo == Combo.Magnet ? stats.fireRate * 2f : stats.fireRate;
+
+        if (Input.GetMouseButtonDown(0) && Time.time - lastShotTime >= cooldown)
         {
             lastShotTime = Time.time;
 
@@ -22,11 +28,15 @@ public class ShootScript : MonoBehaviour
             direction.Normalize();
 
             Quaternion rotation = Quaternion.LookRotation(direction);
-            ComboSlot slot = loadout.ActiveSlot;
             Element current = slot.First;
+
+            GameObject impact = null;
+            if (activeCombo == Combo.Lava) impact = lavaPoolPrefab;
+            else if (activeCombo == Combo.Mud) impact = mudPoolPrefab;
+
             GameObject prefab = GetPrefab(current);
             GameObject bullet = Instantiate(prefab, barrelTip.position, rotation);
-            bullet.GetComponent<bulletScript>().Init(direction, stats.damage, stats.projectileSpeed, current, slot.ActiveCombo, slot.IsEmpowered);
+            bullet.GetComponent<bulletScript>().Init(direction, stats.damage, stats.projectileSpeed, current, activeCombo, slot.IsEmpowered, impact);
         }
     }
 

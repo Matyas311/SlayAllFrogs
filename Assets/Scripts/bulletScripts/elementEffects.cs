@@ -22,7 +22,7 @@ public static class ElementEffects
     const float ExplosionRadius = 4f;
     public const float ExplosionDamageMultiplier = 0.8f;
 
-    public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection)
+    public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection, GameObject impactPrefab = null)
     {
         if (combo != Combo.None)
         {
@@ -37,6 +37,10 @@ public static class ElementEffects
                     break;
                 case Combo.Explosion:
                     primary.ApplyBurn(2, 0.05f);
+                    break;
+                case Combo.Lava:
+                case Combo.Mud:
+                    SpawnPool(impactPrefab, point, damage);
                     break;
             }
             return;
@@ -150,6 +154,18 @@ public static class ElementEffects
 
             enemy.TakeDamage(damage);
         }
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////
+    ////////POOL COMBOS RELATED FUNCTIONS/////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////////////////
+    static void SpawnPool(GameObject prefab, Vector3 point, float damage)
+    {
+        if (prefab == null) return;
+
+        Vector3 groundPos = new Vector3(point.x, 0.05f, point.z);
+        GameObject poolObj = Object.Instantiate(prefab, groundPos, Quaternion.identity);
+        poolObj.GetComponent<HazardPool>()?.Init(damage);
     }
 
 }

@@ -5909,7 +5909,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0.54812574, b: 1, a: 1}
+  m_Color: {r: 0.0046724924, g: 0.56803995, b: 0.990566, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8903,6 +8903,8 @@ MonoBehaviour:
   barrelTip: {fileID: 550806566}
   stats: {fileID: 1849089496}
   loadout: {fileID: 1849089504}
+  lavaPoolPrefab: {fileID: 8964111663939296668, guid: c8f5e1b1da837794bb2ee9448f96b820, type: 3}
+  mudPoolPrefab: {fileID: 8319109084571809760, guid: fea99ca629221504c87a59d58def95ec, type: 3}
 --- !u!1 &2053440996
 GameObject:
   m_ObjectHideFlags: 0

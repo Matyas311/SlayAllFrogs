@@ -101,31 +101,38 @@ public class EnemyScript : MonoBehaviour
         if (!other.CompareTag("Bullet")) return;
 
         bulletScript bullet = other.GetComponent<bulletScript>();
-        bool wasFrozen = isFrozen;
-        float finalDamage = bullet.bulletDamage;
+        if (bullet == null) return;
 
-        if (wasFrozen)
+        if (bullet.dealsImpactDamage)
         {
-            finalDamage *= 1.5f;
-            Unfreeze();
-        }
-        else if (bullet.combo == Combo.Ice)
-        {
-            finalDamage *= 0.5f;
-        }
-        if (bullet.combo == Combo.Explosion)
-            primedExplosionDamage = bullet.bulletDamage * ElementEffects.ExplosionDamageMultiplier;
-        else
-            primedExplosionDamage = 0f;
+            bool wasFrozen = isFrozen;
+            float finalDamage = bullet.bulletDamage;
 
-        TakeDamage(finalDamage);
+            if (wasFrozen)
+            {
+                finalDamage *= 1.5f;
+                Unfreeze();
+            }
+            else if (bullet.combo == Combo.Ice)
+            {
+                finalDamage *= 0.5f;
+            }
 
-        if (!isDead && !(wasFrozen && bullet.combo == Combo.Ice))
-        {
-            ElementEffects.OnHit(bullet.element, bullet.combo, this, transform.position, finalDamage, bullet.Direction);
+            if (bullet.combo == Combo.Explosion)
+                primedExplosionDamage = bullet.bulletDamage * ElementEffects.ExplosionDamageMultiplier;
+            else
+                primedExplosionDamage = 0f;
+
+            TakeDamage(finalDamage);
+
+            if (!isDead && !(wasFrozen && bullet.combo == Combo.Ice))
+            {
+                ElementEffects.OnHit(bullet.element, bullet.combo, this, transform.position, finalDamage, bullet.Direction, bullet.impactPrefab);
+            }
         }
 
-        Destroy(other.gameObject);
+        if (bullet.destroyOnHit)
+            Destroy(other.gameObject);
     }
 
     //////////////////////////////////////////////////////////////////////////////////////
@@ -160,6 +167,8 @@ public class EnemyScript : MonoBehaviour
     //////////////////////////////////////////////////////////////////////////////////////
     public void ApplySlow(float seconds, float speedMultiplier)
     {
+        if (slowTimeLeft > 0f && speedMultiplier > slowMultiplier) return;
+
         slowMultiplier = speedMultiplier;
         slowTimeLeft = seconds;
     }
@@ -235,5 +244,16 @@ public class EnemyScript : MonoBehaviour
         freezeTimeLeft -= Time.deltaTime;
         if (freezeTimeLeft <= 0f)
             Unfreeze();
+    }
+
+    //////////////////////////////////////////////////////////////////////////////////////
+    ////////MAGNET COMBO RELATED FUNCTIONS////////////////////////////////////////////////
+    //////////////////////////////////////////////////////////////////////////////////////
+    public void PullToward(Vector3 targetPosition, float pullSpeed)
+    {
+        if (isDead) return;
+
+        Vector3 flatTarget = new Vector3(targetPosition.x, transform.position.y, targetPosition.z);
+        transform.position = Vector3.MoveTowards(transform.position, flatTarget, pullSpeed * Time.deltaTime);
     }
 }
