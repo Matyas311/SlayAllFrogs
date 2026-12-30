@@ -19,6 +19,10 @@ public class HazardPool : MonoBehaviour
     private float lifeTimer;
     private float tickTimer;
 
+    public float Radius => radius;
+    public float Lifetime => lifetime;
+    public float TickInterval => tickInterval;
+
 
     public void Init(float damage)
     {
@@ -47,6 +51,8 @@ public class HazardPool : MonoBehaviour
 
     void Tick()
     {
+        if (damageMultiplier <= 0f && slowMultiplier >= 1f) return;
+
         Collider[] hits = Physics.OverlapSphere(transform.position, radius, ~0, QueryTriggerInteraction.Collide);
         var alreadyHit = new HashSet<EnemyScript>();
 

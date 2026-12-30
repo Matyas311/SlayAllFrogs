@@ -101,8 +101,7 @@ public class EnemyScript : MonoBehaviour
         if (!other.CompareTag("Bullet")) return;
 
         bulletScript bullet = other.GetComponent<bulletScript>();
-        if (bullet == null) return;
-
+        if (bullet == null || !bullet.CanHit(this)) return;
         if (bullet.dealsImpactDamage)
         {
             bool wasFrozen = isFrozen;

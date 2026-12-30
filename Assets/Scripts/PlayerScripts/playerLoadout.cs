@@ -23,6 +23,16 @@ public class playerLoadout : MonoBehaviour
     public ComboSlot ActiveSlot => slots[activeIndex];
     public int CountOf(Element e) => owned[(int)e];
 
+    public bool IsPassiveCombo(Combo c) => c == Combo.Mirage || c == Combo.Dust;
+    public bool IsSlotSelectable(int index) => !IsPassiveCombo(slots[index].ActiveCombo);
+    public bool HasCombo(Combo target)
+    {
+        foreach (ComboSlot slot in slots)
+            if (slot.ActiveCombo == target)
+                return true;
+        return false;
+    }
+
 
     void Awake()
     {
@@ -56,8 +66,12 @@ public class playerLoadout : MonoBehaviour
 
     void Cycle(int direction)
     {
-        activeIndex = (activeIndex + direction + slots.Length) % slots.Length;
-        Debug.Log("Active slot " + activeIndex + ": " + ActiveElement);
+        for (int i = 0; i < slots.Length; i++)
+        {
+            activeIndex = (activeIndex + direction + slots.Length) % slots.Length;
+            if (IsSlotSelectable(activeIndex))
+                break;
+        }
         OnActiveChanged?.Invoke(activeIndex);
     }
 
@@ -130,6 +144,8 @@ public class playerLoadout : MonoBehaviour
     void Changed()
     {
         RefreshPassives();
+        if (!IsSlotSelectable(activeIndex))
+            Cycle(1);
         OnLoadoutChanged?.Invoke();
     }
 }

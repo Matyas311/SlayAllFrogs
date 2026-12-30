@@ -7280,6 +7280,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: aef64d772fb22cc41bf860943a1c8d85, type: 3}
   - {fileID: 21300000, guid: 668e5dd78ed183b4286935f297d6bf26, type: 3}
   - {fileID: 21300000, guid: da566058a6c71c844abc82d12825dc29, type: 3}
+  - {fileID: 21300000, guid: c5c948866c08588418cc653f86aba7aa, type: 3}
   plainBulletSprite: {fileID: 21300000, guid: 26d02a3a79328ae46b501dc7010409a1, type: 3}
   heldIcon: {fileID: 496586937}
   holdOffset: {x: 16, y: -16}
@@ -8199,6 +8200,22 @@ MonoBehaviour:
     b: 0
   - a: 0
     b: 0
+--- !u!114 &1849089508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849089493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676e8a08d32327a4caba4c405e1b67ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  loadout: {fileID: 1849089504}
+  stats: {fileID: 1849089496}
+  dustPoolPrefab: {fileID: 915650002433385064, guid: 1dc99975cfd08d247b6ffafd41b1cc78, type: 3}
+  damageMultiplier: 0.5
 --- !u!1 &1855026550
 GameObject:
   m_ObjectHideFlags: 0
@@ -9780,6 +9797,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 944258081680466923, guid: d4d064d671935634785365937b275f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1849089504}
+    - targetCorrespondingSourceObject: {fileID: 944258081680466923, guid: d4d064d671935634785365937b275f60, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1849089508}
     - targetCorrespondingSourceObject: {fileID: 2931726578954420358, guid: d4d064d671935634785365937b275f60, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2023620876}

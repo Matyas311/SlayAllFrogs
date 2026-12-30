@@ -17,7 +17,8 @@ public class bulletScript : MonoBehaviour
     public bool destroyOnHit = true;
     public bool dealsImpactDamage = true;
 
-    private const float magnetSpeed = 20f;
+    private const float PSSpeed = 20f;
+
     private const float magnetStopOffset = 20f;
     private const float magnetLingerDuration = 1f;
     private const float magnetPullRadius = 7f;
@@ -25,7 +26,7 @@ public class bulletScript : MonoBehaviour
 
     private bool isLingering;
     private float lingerTimer;
-
+    private readonly System.Collections.Generic.HashSet<EnemyScript> hitEnemies = new System.Collections.Generic.HashSet<EnemyScript>();
     public void Init(Vector3 dir, float damage, float projectileSpeed, Element elem, Combo activeCombo = Combo.None, bool empowered = false, GameObject impact = null)
     {
         direction = dir;
@@ -39,10 +40,16 @@ public class bulletScript : MonoBehaviour
 
         if (combo == Combo.Magnet)
         {
-            speed = magnetSpeed;
+            speed = PSSpeed;
             bulletDamage = 0f;
             destroyOnHit = false;
             dealsImpactDamage = false;
+        }
+        if (combo == Combo.Light)
+        {
+            speed = PSSpeed;
+            destroyOnHit = false;
+            dealsImpactDamage = true;
         }
     }
 
@@ -54,10 +61,31 @@ public class bulletScript : MonoBehaviour
             return;
         }
 
-        transform.position += direction * speed * Time.deltaTime;
+        float step = speed * Time.deltaTime;
+
+        if (combo == Combo.Light && HitsObstacle(step))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        transform.position += direction * step;
 
         if (Vector3.Distance(transform.position, spawnPosition) >= maxDistance)
             Destroy(gameObject);
+    }
+
+    bool HitsObstacle(float step)
+    {
+        if (Physics.Raycast(transform.position, direction, out RaycastHit hit, step, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (hit.collider.GetComponentInParent<EnemyScript>() != null) return false;
+            if (hit.collider.CompareTag("Player") || hit.collider.GetComponentInParent<CharacterController>() != null) return false;
+            if (hit.collider.CompareTag("Bullet")) return false;
+
+            return true;
+        }
+        return false;
     }
 
     void UpdateMagnet()
@@ -101,4 +129,11 @@ public class bulletScript : MonoBehaviour
             enemy.PullToward(transform.position, magnetPullSpeed);
         }
     }
+
+    public bool CanHit(EnemyScript enemy)
+    {
+        if (destroyOnHit) return true;
+        return hitEnemies.Add(enemy);
+    }
+
 }
