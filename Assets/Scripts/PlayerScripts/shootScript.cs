@@ -11,20 +11,46 @@ public class ShootScript : MonoBehaviour
     [SerializeField] GameObject lavaPoolPrefab;
     [SerializeField] GameObject mudPoolPrefab;
 
+    [Header("Plasma Combo")]
+    [SerializeField] LineRenderer plasmaBeam;
+    private const float PlasmaMaxRange = 30f;
+    private const float PlasmaBeamRadius = 0.6f;
+    private const float PlasmaTickInterval = 0.5f;
+    private const float PlasmaDamageMultiplier = 0.5f;
+    private LineRenderer plasmaBeamMirage;
+    private float plasmaTickTimer;
+
     private float lastShotTime = 0.0f;
     private CharacterController playerController;
     private Transform playerRoot;
     private bulletScript activeLightBullet;
+    private float mirageSpread = 1.2f;
 
     void Awake()
     {
         playerController = GetComponentInParent<CharacterController>();
         playerRoot = playerController != null ? playerController.transform : transform.root;
+
+        if (plasmaBeam != null)
+        {
+            plasmaBeam.enabled = false;
+            plasmaBeamMirage = Instantiate(plasmaBeam, plasmaBeam.transform.parent);
+            plasmaBeamMirage.enabled = false;
+        }
     }
     void Update()
     {
         ComboSlot slot = loadout.ActiveSlot;
         Combo activeCombo = slot.ActiveCombo;
+        if (activeCombo == Combo.Plasma)
+        {
+            HandlePlasma();
+            return;
+        }
+        else
+        {
+            DisablePlasmaBeams();
+        }
 
         if (Input.GetMouseButtonDown(0))
         {
@@ -53,12 +79,18 @@ public class ShootScript : MonoBehaviour
                 else if (activeCombo == Combo.Mud) impact = mudPoolPrefab;
 
                 GameObject prefab = GetPrefab(current);
-                GameObject bulletObj = Instantiate(prefab, barrelTip.position, rotation);
-                bulletScript bullet = bulletObj.GetComponent<bulletScript>();
-                bullet.Init(direction, stats.damage, stats.projectileSpeed, current, activeCombo, slot.IsEmpowered, impact);
+                bool hasMirage = loadout.HasCombo(Combo.Mirage);
 
-                if (activeCombo == Combo.Light)
-                    activeLightBullet = bullet;
+                if (hasMirage)
+                {
+                    Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
+                    SpawnBullet(prefab, barrelTip.position - right * mirageSpread, rotation, direction, current, activeCombo, slot.IsEmpowered, impact);
+                    SpawnBullet(prefab, barrelTip.position + right * mirageSpread, rotation, direction, current, activeCombo, slot.IsEmpowered, impact);
+                }
+                else
+                {
+                    SpawnBullet(prefab, barrelTip.position, rotation, direction, current, activeCombo, slot.IsEmpowered, impact);
+                }
             }
         }
     }
@@ -87,5 +119,94 @@ public class ShootScript : MonoBehaviour
                 return eb.prefab;
 
         return bulletPrefab;
+    }
+
+    void SpawnBullet(GameObject prefab, Vector3 pos, Quaternion rot, Vector3 dir, Element elem, Combo activeCombo, bool empowered, GameObject impact)
+    {
+        GameObject bulletObj = Instantiate(prefab, pos, rot);
+        bulletScript bullet = bulletObj.GetComponent<bulletScript>();
+        bullet.Init(dir, stats.damage, stats.projectileSpeed, elem, activeCombo, empowered, impact);
+
+        if (activeCombo == Combo.Light)
+            activeLightBullet = bullet;
+    }
+
+
+    void HandlePlasma()
+    {
+        Vector3 direction = transform.forward;
+        direction.y = 0f;
+        direction.Normalize();
+
+        plasmaTickTimer += Time.deltaTime;
+        bool doDamage = false;
+        if (plasmaTickTimer >= PlasmaTickInterval)
+        {
+            plasmaTickTimer -= PlasmaTickInterval;
+            doDamage = true;
+        }
+
+        float tickDamage = stats.damage * PlasmaDamageMultiplier;
+
+        if (loadout.HasCombo(Combo.Mirage))
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, direction).normalized;
+            UpdateSingleBeam(plasmaBeam, barrelTip.position - right * mirageSpread / 4, direction, doDamage, tickDamage);
+            UpdateSingleBeam(plasmaBeamMirage, barrelTip.position + right * mirageSpread / 4, direction, doDamage, tickDamage);
+        }
+        else
+        {
+            UpdateSingleBeam(plasmaBeam, barrelTip.position, direction, doDamage, tickDamage);
+            if (plasmaBeamMirage != null) plasmaBeamMirage.enabled = false;
+        }
+    }
+
+    void UpdateSingleBeam(LineRenderer beam, Vector3 origin, Vector3 direction, bool doDamage, float tickDamage)
+    {
+        float beamLength = PlasmaMaxRange;
+        RaycastHit[] wallHits = Physics.RaycastAll(origin, direction, PlasmaMaxRange, ~0, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in wallHits)
+        {
+            if (hit.collider.GetComponentInParent<EnemyScript>() != null) continue;
+            if (hit.collider.CompareTag("Player") || hit.collider.GetComponentInParent<CharacterController>() != null) continue;
+            if (hit.collider.CompareTag("Bullet")) continue;
+
+            if (hit.distance < beamLength)
+                beamLength = hit.distance;
+        }
+
+        if (beam != null)
+        {
+            beam.enabled = true;
+            beam.positionCount = 2;
+            beam.SetPosition(0, origin);
+            beam.SetPosition(1, origin + direction * beamLength);
+        }
+
+        if (!doDamage) return;
+        var hitEnemies = new System.Collections.Generic.HashSet<EnemyScript>();
+
+        Collider[] pointBlank = Physics.OverlapSphere(origin, PlasmaBeamRadius, ~0, QueryTriggerInteraction.Collide);
+        foreach (Collider c in pointBlank)
+        {
+            EnemyScript enemy = c.GetComponentInParent<EnemyScript>();
+            if (enemy != null && !enemy.IsDead && hitEnemies.Add(enemy))
+                enemy.TakeDamage(tickDamage);
+        }
+
+        RaycastHit[] beamHits = Physics.SphereCastAll(origin, PlasmaBeamRadius, direction, beamLength, ~0, QueryTriggerInteraction.Collide);
+        foreach (RaycastHit hit in beamHits)
+        {
+            EnemyScript enemy = hit.collider.GetComponentInParent<EnemyScript>();
+            if (enemy != null && !enemy.IsDead && hitEnemies.Add(enemy))
+                enemy.TakeDamage(tickDamage);
+        }
+    }
+
+    void DisablePlasmaBeams()
+    {
+        plasmaTickTimer = 0f;
+        if (plasmaBeam != null && plasmaBeam.enabled) plasmaBeam.enabled = false;
+        if (plasmaBeamMirage != null && plasmaBeamMirage.enabled) plasmaBeamMirage.enabled = false;
     }
 }

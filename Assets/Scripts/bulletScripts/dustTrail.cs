@@ -7,11 +7,13 @@ public class DustTrail : MonoBehaviour
     [SerializeField] PlayerStats stats;
     [SerializeField] HazardPool dustPoolPrefab;
     [SerializeField] float damageMultiplier = 0.5f;
+    [SerializeField] float trackOffset = 0.9f;
 
     private struct TrailNode
     {
         public Vector3 position;
         public float expireTime;
+        public int trackId;
     }
 
     private readonly List<TrailNode> nodes = new List<TrailNode>();
@@ -32,7 +34,25 @@ public class DustTrail : MonoBehaviour
 
             if (!hasLastPos || nodes.Count == 0 || Vector3.Distance(flatPos, lastSpawnPos) >= spacing)
             {
-                SpawnNode(flatPos, lifetime);
+                bool hasMirage = loadout.HasCombo(Combo.Mirage);
+
+                if (hasMirage)
+                {
+                    Vector3 moveDir = (hasLastPos && (flatPos - lastSpawnPos).sqrMagnitude > 0.0001f)
+                        ? (flatPos - lastSpawnPos).normalized
+                        : new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
+
+                    Vector3 right = Vector3.Cross(Vector3.up, moveDir).normalized;
+                    SpawnNode(flatPos - right * trackOffset, lifetime, 0);
+                    SpawnNode(flatPos + right * trackOffset, lifetime, 1);
+                }
+                else
+                {
+                    SpawnNode(flatPos, lifetime, 0);
+                }
+
+                lastSpawnPos = flatPos;
+                hasLastPos = true;
             }
         }
         else
@@ -50,7 +70,7 @@ public class DustTrail : MonoBehaviour
         }
     }
 
-    void SpawnNode(Vector3 pos, float lifetime)
+    void SpawnNode(Vector3 pos, float lifetime, int trackId)
     {
         HazardPool visual = Instantiate(dustPoolPrefab, pos, Quaternion.identity);
         visual.Init(0f);
@@ -58,11 +78,9 @@ public class DustTrail : MonoBehaviour
         nodes.Add(new TrailNode
         {
             position = pos,
-            expireTime = Time.time + lifetime
+            expireTime = Time.time + lifetime,
+            trackId = trackId
         });
-
-        lastSpawnPos = pos;
-        hasLastPos = true;
     }
 
     void TickDamage(float radius)
@@ -75,7 +93,7 @@ public class DustTrail : MonoBehaviour
 
         if (nodes.Count == 0) return;
 
-        var alreadyHit = new HashSet<EnemyScript>();
+        var alreadyHit = new HashSet<(EnemyScript, int)>();
         float damage = stats.damage * damageMultiplier;
 
         foreach (TrailNode node in nodes)
@@ -84,7 +102,7 @@ public class DustTrail : MonoBehaviour
             foreach (Collider c in hits)
             {
                 EnemyScript enemy = c.GetComponentInParent<EnemyScript>();
-                if (enemy == null || enemy.IsDead || !alreadyHit.Add(enemy)) continue;
+                if (enemy == null || enemy.IsDead || !alreadyHit.Add((enemy, node.trackId))) continue;
 
                 enemy.TakeDamage(damage);
             }
