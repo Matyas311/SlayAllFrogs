@@ -126,7 +126,7 @@ public class EnemyScript : MonoBehaviour
 
             if (!isDead && !(wasFrozen && bullet.combo == Combo.Ice))
             {
-                ElementEffects.OnHit(bullet.element, bullet.combo, this, transform.position, finalDamage, bullet.Direction, bullet.impactPrefab);
+                ElementEffects.OnHit(bullet.element, bullet.combo, this, transform.position, finalDamage, bullet.Direction, bullet.impactPrefab, bullet.isEmpowered);
             }
         }
 

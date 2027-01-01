@@ -9045,23 +9045,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 115375f35c0ad0349ba9ad4ef30255c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bulletPrefab: {fileID: 7841617337703233974, guid: f51ef253db903f84e9ba390741ee202b, type: 3}
-  elementBullets:
-  - element: 1
-    prefab: {fileID: 8206037403994665032, guid: 5e30221805725ca448d9a6b5f4e76e0d, type: 3}
-  - element: 2
-    prefab: {fileID: 4484286484312291022, guid: e207c6839ff093e41a70bb7ee81027e2, type: 3}
-  - element: 3
-    prefab: {fileID: 6827855730551723694, guid: 64f1bf8cf7d479946a755661a2aa7879, type: 3}
-  - element: 4
-    prefab: {fileID: 224760328055522322, guid: 56dce704ab013724fafa3994418772f1, type: 3}
-  - element: 5
-    prefab: {fileID: 224760328055522322, guid: 78522167023c5d04a95b715380b77be7, type: 3}
   barrelTip: {fileID: 550806566}
   stats: {fileID: 1849089496}
   loadout: {fileID: 1849089504}
   lavaPoolPrefab: {fileID: 8964111663939296668, guid: c8f5e1b1da837794bb2ee9448f96b820, type: 3}
   mudPoolPrefab: {fileID: 8319109084571809760, guid: fea99ca629221504c87a59d58def95ec, type: 3}
+  defaultBulletPrefab: {fileID: 7841617337703233974, guid: f51ef253db903f84e9ba390741ee202b, type: 3}
+  baseBullets:
+    fire: {fileID: 4484286484312291022, guid: e207c6839ff093e41a70bb7ee81027e2, type: 3}
+    water: {fileID: 8206037403994665032, guid: 5e30221805725ca448d9a6b5f4e76e0d, type: 3}
+    ground: {fileID: 6827855730551723694, guid: 64f1bf8cf7d479946a755661a2aa7879, type: 3}
+    wind: {fileID: 224760328055522322, guid: 56dce704ab013724fafa3994418772f1, type: 3}
+    electricity: {fileID: 224760328055522322, guid: 78522167023c5d04a95b715380b77be7, type: 3}
+  empoweredBullets:
+    fire: {fileID: 0}
+    water: {fileID: 0}
+    ground: {fileID: 0}
+    wind: {fileID: 0}
+    electricity: {fileID: 0}
+  comboBullets:
+    storm: {fileID: 0}
+    ice: {fileID: 0}
+    explosion: {fileID: 0}
+    magnet: {fileID: 0}
+    light: {fileID: 0}
+    lava: {fileID: 0}
+    mud: {fileID: 0}
   plasmaBeam: {fileID: 1752727417}
 --- !u!1 &2053440996
 GameObject:

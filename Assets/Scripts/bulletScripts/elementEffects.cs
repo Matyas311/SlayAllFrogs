@@ -14,7 +14,7 @@ public static class ElementEffects
     const float ChainDamageMultiplier = 0.5f;
 
     //Storm related
-    const int StormTargets = 5;
+    const int StormTargets = 6;
     const float StormRange = 18f;
     const float StormExecuteChance = 0.10f;
 
@@ -22,7 +22,7 @@ public static class ElementEffects
     const float ExplosionRadius = 4f;
     public const float ExplosionDamageMultiplier = 0.8f;
 
-    public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection, GameObject impactPrefab = null)
+    public static void OnHit(Element element, Combo combo, EnemyScript primary, Vector3 point, float damage, Vector3 hitDirection, GameObject impactPrefab = null, bool isEmpowered = false)
     {
         if (combo != Combo.None)
         {
@@ -49,19 +49,24 @@ public static class ElementEffects
         switch (element)
         {
             case Element.Water:
-                Splash(primary, point, damage * WaterDamageMultiplier, WaterRadius);
+                float radius = isEmpowered ? WaterRadius * 1.5f : WaterRadius;
+                Splash(primary, point, damage * WaterDamageMultiplier, radius);
                 break;
             case Element.Fire:
-                primary.ApplyBurn(2, 0.05f);
+                float burnPercent = isEmpowered ? 0.10f : 0.05f;
+                primary.ApplyBurn(2, burnPercent);
                 break;
             case Element.Ground:
-                primary.ApplySlow(2f, 0.7f);
+                float slowMult = isEmpowered ? 0.55f : 0.7f;
+                primary.ApplySlow(2f, slowMult);
                 break;
             case Element.Wind:
-                primary.ApplyKnockback(hitDirection, 18f);
+                float knockforce = isEmpowered ? 18f * 1.5f : 18f;
+                primary.ApplyKnockback(hitDirection, knockforce);
                 break;
             case Element.Electricity:
-                Chain(primary, damage * ChainDamageMultiplier, ChainTargets, ChainRange);
+                int targets = isEmpowered ? 5 : ChainTargets;
+                Chain(primary, damage * ChainDamageMultiplier, targets, ChainRange);
                 break;
         }
     }

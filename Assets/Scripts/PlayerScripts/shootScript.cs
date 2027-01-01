@@ -3,13 +3,17 @@ using UnityEngine;
 
 public class ShootScript : MonoBehaviour
 {
-    [SerializeField] GameObject bulletPrefab;
-    [SerializeField] ElementBullet[] elementBullets;
     [SerializeField] Transform barrelTip;
     [SerializeField] PlayerStats stats;
     [SerializeField] playerLoadout loadout;
     [SerializeField] GameObject lavaPoolPrefab;
     [SerializeField] GameObject mudPoolPrefab;
+
+    [Header("Bullet Prefabs")]
+    [SerializeField] GameObject defaultBulletPrefab;
+    [SerializeField] ElementBulletSet baseBullets;
+    [SerializeField] ElementBulletSet empoweredBullets;
+    [SerializeField] ComboBulletSet comboBullets;
 
     [Header("Plasma Combo")]
     [SerializeField] LineRenderer plasmaBeam;
@@ -78,7 +82,7 @@ public class ShootScript : MonoBehaviour
                 if (activeCombo == Combo.Lava) impact = lavaPoolPrefab;
                 else if (activeCombo == Combo.Mud) impact = mudPoolPrefab;
 
-                GameObject prefab = GetPrefab(current);
+                GameObject prefab = ResolveBulletPrefab(slot);
                 bool hasMirage = loadout.HasCombo(Combo.Mirage);
 
                 if (hasMirage)
@@ -112,13 +116,24 @@ public class ShootScript : MonoBehaviour
         }
     }
 
-    GameObject GetPrefab(Element element)
+    GameObject ResolveBulletPrefab(ComboSlot slot)
     {
-        foreach (ElementBullet eb in elementBullets)
-            if (eb.element == element && eb.prefab != null)
-                return eb.prefab;
+        Combo combo = slot.ActiveCombo;
+        Element first = slot.First;
 
-        return bulletPrefab;
+        if (combo != Combo.None)
+        {
+            GameObject comboPrefab = comboBullets.Get(combo);
+            if (comboPrefab != null) return comboPrefab;
+        }
+        else if (slot.IsEmpowered)
+        {
+            GameObject empPrefab = empoweredBullets.Get(first);
+            if (empPrefab != null) return empPrefab;
+        }
+
+        GameObject basePrefab = baseBullets.Get(first);
+        return basePrefab != null ? basePrefab : defaultBulletPrefab;
     }
 
     void SpawnBullet(GameObject prefab, Vector3 pos, Quaternion rot, Vector3 dir, Element elem, Combo activeCombo, bool empowered, GameObject impact)

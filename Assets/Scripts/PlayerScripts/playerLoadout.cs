@@ -81,8 +81,19 @@ public class playerLoadout : MonoBehaviour
 
         foreach (ComboSlot slot in slots)
         {
-            AddPassive(slot.a, ref hp, ref speed);
-            AddPassive(slot.b, ref hp, ref speed);
+            if (slot.IsEmpowered)
+            {
+                switch (slot.a)
+                {
+                    case Element.Ground: hp += 75f; break;
+                    case Element.Wind: speed += 20f; break;
+                }
+            }
+            else
+            {
+                AddPassive(slot.a, ref hp, ref speed);
+                AddPassive(slot.b, ref hp, ref speed);
+            }
         }
 
         stats.maxHP += hp - appliedGroundBonusHP;
